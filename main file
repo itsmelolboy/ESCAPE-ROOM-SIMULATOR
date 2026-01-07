@@ -1,0 +1,267 @@
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+#include <ctype.h>
+#include <time.h>
+
+// Inventory
+int hasKey = 0;
+int hasFlashlight = 0;
+int hasBattery = 0;
+int hasCrowbar = 0;
+int hasFuse = 0;
+
+// Puzzle states
+int boxOpened = 0;
+int debrisCleared = 0;
+int sawSafeCode = 0;
+
+// Random safe code
+int safeCode;
+
+// Function prototypes
+void bedroom();
+void hallway();
+void controlRoom();
+void showInventory();
+void toLowerCase(char *str);
+
+// Convert string to lowercase (helper)
+void toLowerCase(char *str) {
+    for (int i = 0; str[i]; i++)
+        str[i] = tolower(str[i]);
+}
+
+int main() {
+    srand(time(NULL));
+    safeCode = rand() % 900 + 100; // Random 3-digit code
+
+    printf("\n=====================================\n");
+    printf("         ADVANCED ESCAPE ROOM\n");
+    printf("=====================================\n");
+    printf("You wake up in a dimly lit BEDROOM.\n");
+
+    bedroom();
+    return 0;
+}
+
+// -------------------------
+// BEDROOM
+// -------------------------
+void bedroom() {
+    int choice;
+
+    while (1) {
+        printf("\n------ BEDROOM ------\n");
+        printf("1. Check under the bed\n");
+        printf("2. Inspect the locked box\n");
+        printf("3. Look inside the drawer\n");
+        printf("4. Try the door to the hallway\n");
+        printf("5. Check inventory\n");
+        printf("Choose an action: ");
+        scanf("%d", &choice);
+
+        switch (choice) {
+
+        case 1:
+            if (!hasFlashlight) {
+                printf("You found a FLASHLIGHT.\n");
+                hasFlashlight = 1;
+            } else {
+                printf("Nothing else under the bed.\n");
+            }
+            break;
+
+        case 2:
+            if (!boxOpened) {
+                printf("The box has a riddle:\n");
+                printf("\"I have cities but no houses. I have mountains but no trees. I have water but no fish. What am I?\"\n");
+                printf("Answer: ");
+                char answer[50];
+                scanf("%s", answer);
+                toLowerCase(answer);
+
+                if (strcmp(answer, "map") == 0) {
+                    printf("Correct! The box opens.\n");
+                    printf("You found a SMALL KEY and a BATTERY.\n");
+                    hasKey = 1;
+                    hasBattery = 1;
+                    boxOpened = 1;
+                } else {
+                    printf("Wrong answer.\n");
+                }
+            } else {
+                printf("The box is already open.\n");
+            }
+            break;
+
+        case 3:
+            if (!hasCrowbar) {
+                printf("You found a CROWBAR.\n");
+                hasCrowbar = 1;
+            } else {
+                printf("The drawer is empty.\n");
+            }
+            break;
+
+        case 4:
+            if (!hasKey) {
+                printf("The door is locked. You need a KEY.\n");
+            } else {
+                printf("You unlocked the bedroom door.\n");
+                hallway();
+                return;
+            }
+            break;
+
+        case 5:
+            showInventory();
+            break;
+
+        default:
+            printf("Invalid choice.\n");
+        }
+    }
+}
+
+// -------------------------
+// HALLWAY
+// -------------------------
+void hallway() {
+    int choice;
+
+    printf("\nYou enter a dark hallway. Debris blocks part of the floor.\n");
+
+    while (1) {
+        printf("\n------ HALLWAY ------\n");
+        printf("1. Use flashlight to look around\n");
+        printf("2. Move debris with crowbar\n");
+        printf("3. Inspect the wall markings\n");
+        printf("4. Try the door to the control room\n");
+        printf("5. Check inventory\n");
+        printf("Choose an action: ");
+        scanf("%d", &choice);
+
+        switch (choice) {
+
+        case 1:
+            if (!hasFlashlight) {
+                printf("You don't have a flashlight.\n");
+            } else if (!hasBattery) {
+                printf("Your flashlight has no battery.\n");
+            } else {
+                printf("You turn on the flashlight.\n");
+                printf("You see a broken FUSE on the floor.\n");
+                if (!hasFuse) {
+                    printf("You pick up the FUSE.\n");
+                    hasFuse = 1;
+                }
+            }
+            break;
+
+        case 2:
+            if (!hasCrowbar) {
+                printf("You can't move the debris without a crowbar.\n");
+            } else {
+                printf("You pry the debris out of the way.\n");
+                debrisCleared = 1;
+            }
+            break;
+
+        case 3:
+            printf("You see something scratched into the wall...\n");
+            printf("It reads: \"SAFE CODE: %d\"\n", safeCode);
+            sawSafeCode = 1;
+            break;
+
+        case 4:
+            if (!debrisCleared) {
+                printf("The debris blocks the door. Clear it first.\n");
+            } else {
+                printf("The door has a keypad. Enter the 3-digit code: ");
+                int code;
+                scanf("%d", &code);
+
+                if (code == safeCode) {
+                    printf("Door unlocked!\n");
+                    controlRoom();
+                    return;
+                } else {
+                    printf("Incorrect code.\n");
+                }
+            }
+            break;
+
+        case 5:
+            showInventory();
+            break;
+
+        default:
+            printf("Invalid choice.\n");
+        }
+    }
+}
+
+// -------------------------
+// CONTROL ROOM
+// -------------------------
+void controlRoom() {
+    int choice;
+
+    printf("\nYou enter the CONTROL ROOM.\n");
+    printf("A machine sparks—it needs a FUSE.\n");
+
+    while (1) {
+        printf("\n------ CONTROL ROOM ------\n");
+        printf("1. Inspect control panel\n");
+        printf("2. Insert fuse\n");
+        printf("3. Look around\n");
+        printf("4. Check inventory\n");
+        printf("Choose: ");
+        scanf("%d", &choice);
+
+        switch (choice) {
+
+        case 1:
+            printf("The control panel is dead. No power.\n");
+            break;
+
+        case 2:
+            if (!hasFuse) {
+                printf("You don't have a fuse.\n");
+            } else {
+                printf("You insert the fuse...\n");
+                printf("The control panel lights up!\n");
+                printf("Alarms sound. The exit door opens.\n");
+                printf("\n  YOU ESCAPED SUCCESSFULLY! \n");
+                exit(0);
+            }
+            break;
+
+        case 3:
+            printf("You see blinking lights and wires everywhere.\n");
+            break;
+
+        case 4:
+            showInventory();
+            break;
+
+        default:
+            printf("Invalid choice.\n");
+        }
+    }
+}
+
+// -------------------------
+// INVENTORY
+// -------------------------
+void showInventory() {
+    printf("\n------ INVENTORY ------\n");
+    if (hasKey)       printf(" Small Key\n");
+    if (hasFlashlight)printf(" Flashlight\n");
+    if (hasBattery)   printf(" Battery\n");
+    if (hasCrowbar)   printf("  Crowbar\n");
+    if (hasFuse)      printf(" Fuse\n");
+    if (!hasKey && !hasFlashlight && !hasBattery && !hasCrowbar && !hasFuse)
+        printf("(empty)\n");
+}
